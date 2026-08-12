@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>근로기준법 연월차 계산기</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .calculator-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        h2 {
+            color: #1e293b;
+            font-size: 22px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        p.subtitle {
+            color: #64748b;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="date"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        .result-box {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            display: none;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #475569;
+        }
+        .result-row.highlight {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px dashed #cbd5e1;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .badge {
+            font-weight: 700;
+            color: #2563eb;
+        }
+        .total-badge {
+            font-size: 22px;
+            color: #059669;
+        }
+        .info-box {
+            margin-top: 14px;
+            padding: 12px;
+            background-color: #eff6ff;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1e40af;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>🌴 근로기준법 연월차 계산기</h2>
+    <p class="subtitle">입사일을 입력하시면 발생한 총 연월차가 계산됩니다.</p>
+
+    <div class="form-group">
+        <label for="joinDate">입사일 선택</label>
+        <input type="date" id="joinDate">
+    </div>
+
+    <div class="form-group">
+        <label for="targetDate">조회 기준일 (기본값: 오늘)</label>
+        <input type="date" id="targetDate">
+    </div>
+
+    <button onclick="calculateVacation()">발생 연월차 계산하기</button>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-row">
+            <span>총 재직 기간:</span>
+            <span class="badge" id="tenureText">-</span>
+        </div>
+        <div class="result-row">
+            <span>1년 미만 발생 월차:</span>
+            <span class="badge" id="monthlyLeaveText">0 개</span>
+        </div>
+        <div class="result-row">
+            <span>1년 만근 발생 연차:</span>
+            <span class="badge" id="annualLeaveText">0 개</span>
+        </div>
+        
+        <div class="result-row highlight">
+            <span>총 발생 연월차:</span>
+            <span class="total-badge" id="totalLeaveText">0 개</span>
+        </div>
+
+        <div class="info-box" id="infoText">
+            <!-- 상세 안내 영역 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // 페이지 로드 시 기준일을 오늘 날짜로 자동 설정
+    document.getElementById('targetDate').valueAsDate = new Date();
+
+    function calculateVacation() {
+        const joinDateVal = document.getElementById('joinDate').value;
+        const targetDateVal = document.getElementById('targetDate').value;
+
+        if (!joinDateVal) {
+            alert('입사일을 입력해 주세요.');
+            return;
+        }
+
+        const joinDate = new Date(joinDateVal);
+        const targetDate = new Date(targetDateVal);
+
+        if (targetDate < joinDate) {
+            alert('기준일은 입사일보다 이후여야 합니다.');
+            return;
+        }
+
+        // 재직 만 개월 수 계산
+        let totalMonths = (targetDate.getFullYear() - joinDate.getFullYear()) * 12 + (targetDate.getMonth() - joinDate.getMonth());
+        if (targetDate.getDate() < joinDate.getDate()) {
+            totalMonths--;
+        }
+
+        // 근속 연수 계산
+        const tenureYears = Math.floor(totalMonths / 12);
+        const remainingMonths = totalMonths % 12;
+
+        let monthlyLeave = 0; // 월차 (최대 11개)
+        let annualLeave = 0;  // 연차 (15개)
+        let detailHtml = "";
+
+        if (totalMonths < 12) {
+            // 1. 입사 1년 미만: 1개월 만근 시 1개씩 월차 발생 (최대 11개)
+            monthlyLeave = Math.min(totalMonths, 11);
+            annualLeave = 0;
+
+            detailHtml = `💡 <b>입사 1년 미만 (재직 ${totalMonths}개월차)</b><br>` +
+                         `• 1개월 만근 시마다 월차 1개씩 발생합니다.<br>` +
+                         `• 현재까지 발생한 월차: <b>${monthlyLeave}개</b> (최대 11개)`;
+        } else {
+            // 2. 입사 1년 이상: 1년 미만 월차 11개 + 1년 만근 연차 15개 = 총 26개
+            monthlyLeave = 11;
+            annualLeave = 15;
+
+            detailHtml = `💡 <b>입사 1년 만근 완료 (재직 ${tenureYears}년 ${remainingMonths}개월)</b><br>` +
+                         `• 1년 미만 구간 월차 <b>11개</b> + 1년 만근 연차 <b>15개</b>가 모두 발생했습니다.<br>` +
+                         `• 총 발생한 연월차: <b>26개</b> (근로기준법 기준 최대 발생 수량)`;
+        }
+
+        const totalLeave = monthlyLeave + annualLeave;
+
+        // 화면 결과 반영
+        document.getElementById('tenureText').textContent = `${tenureYears}년 ${remainingMonths}개월 (${totalMonths}개월)`;
+        document.getElementById('monthlyLeaveText').textContent = `${monthlyLeave} 개`;
+        document.getElementById('annualLeaveText').textContent = `${annualLeave} 개`;
+        document.getElementById('totalLeaveText').textContent = `${totalLeave} 개`;
+        document.getElementById('infoText').innerHTML = detailHtml;
+
+        document.getElementById('resultBox').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
